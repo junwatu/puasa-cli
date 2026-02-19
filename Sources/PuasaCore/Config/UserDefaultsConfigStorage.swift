@@ -1,5 +1,5 @@
 // UserDefaultsConfigStorage — UserDefaults-backed config (used by SwiftUI apps)
-// Keys use "ramadan." prefix, compatible with @AppStorage("ramadan.city") etc.
+// Keys use "puasa." prefix, compatible with @AppStorage("puasa.city") etc.
 
 import Foundation
 
@@ -7,7 +7,7 @@ public final class UserDefaultsConfigStorage: ConfigStorage, @unchecked Sendable
     private let defaults: UserDefaults
     private let prefix: String
 
-    public init(defaults: UserDefaults = .standard, prefix: String = "ramadan.") {
+    public init(defaults: UserDefaults = .standard, prefix: String = "puasa.") {
         self.defaults = defaults
         self.prefix = prefix
     }

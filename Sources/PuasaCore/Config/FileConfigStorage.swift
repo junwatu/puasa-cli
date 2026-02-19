@@ -26,13 +26,13 @@ public final class FileConfigStorage: ConfigStorage, @unchecked Sendable {
 
     private func fileURL() -> URL {
         if let dir = configDir {
-            return dir.appendingPathComponent("ramadan-config.json")
+            return dir.appendingPathComponent("puasa-config.json")
         }
-        if let envPath = ProcessInfo.processInfo.environment["RAMADAN_CLI_CONFIG_DIR"] {
-            return URL(fileURLWithPath: envPath).appendingPathComponent("ramadan-config.json")
+        if let envPath = ProcessInfo.processInfo.environment["PUASA_CLI_CONFIG_DIR"] {
+            return URL(fileURLWithPath: envPath).appendingPathComponent("puasa-config.json")
         }
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let dir = appSupport.appendingPathComponent("ramadan-cli")
+        let dir = appSupport.appendingPathComponent("puasa-cli")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("config.json")
     }

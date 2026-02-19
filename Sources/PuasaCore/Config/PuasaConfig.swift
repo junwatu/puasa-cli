@@ -1,4 +1,4 @@
-// RamadanConfig — public types and backward-compatible free functions
+// PuasaConfig — public types and backward-compatible free functions
 // The free functions delegate to a module-level FileConfigStorage so the CLI
 // continues to work without changes.
 
@@ -93,7 +93,7 @@ public func clearStoredFirstRozaDate() {
     _fileStorage.saveFirstRozaDate(nil)
 }
 
-public func clearRamadanConfig() {
+public func clearPuasaConfig() {
     _fileStorage.clearAll()
 }
 

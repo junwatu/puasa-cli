@@ -1,10 +1,10 @@
-// RamadanConfigManager — @Observable config coordinator for SwiftUI apps
+// PuasaConfigManager — @Observable config coordinator for SwiftUI apps
 
 import Foundation
 
 @available(macOS 14, iOS 17, *)
 @Observable
-public final class RamadanConfigManager {
+public final class PuasaConfigManager {
     private let storage: ConfigStorage
 
     public var location: StoredLocation

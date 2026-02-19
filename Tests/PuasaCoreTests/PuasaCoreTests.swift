@@ -1,5 +1,5 @@
 import Testing
-@testable import RamadanCore
+@testable import PuasaCore
 
 // MARK: - Recommendations tests
 
@@ -31,23 +31,23 @@ import Testing
 // MARK: - Config tests
 
 @Test func shouldApplyRecommendedMethodTests() {
-    #expect(RamadanCore.shouldApplyRecommendedMethod(current: 2, recommended: 1) == true)
-    #expect(RamadanCore.shouldApplyRecommendedMethod(current: 1, recommended: 1) == true)
-    #expect(RamadanCore.shouldApplyRecommendedMethod(current: 5, recommended: 1) == false)
+    #expect(PuasaCore.shouldApplyRecommendedMethod(current: 2, recommended: 1) == true)
+    #expect(PuasaCore.shouldApplyRecommendedMethod(current: 1, recommended: 1) == true)
+    #expect(PuasaCore.shouldApplyRecommendedMethod(current: 5, recommended: 1) == false)
 }
 
 @Test func shouldApplyRecommendedSchoolTests() {
-    #expect(RamadanCore.shouldApplyRecommendedSchool(current: 0, recommended: 1) == true)
-    #expect(RamadanCore.shouldApplyRecommendedSchool(current: 1, recommended: 1) == true)
-    #expect(RamadanCore.shouldApplyRecommendedSchool(current: 1, recommended: 0) == false)
+    #expect(PuasaCore.shouldApplyRecommendedSchool(current: 0, recommended: 1) == true)
+    #expect(PuasaCore.shouldApplyRecommendedSchool(current: 1, recommended: 1) == true)
+    #expect(PuasaCore.shouldApplyRecommendedSchool(current: 1, recommended: 0) == false)
 }
 
 @Test func configPersistenceTest() throws {
     let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
-    setenv("RAMADAN_CLI_CONFIG_DIR", tmpDir.path, 1)
+    setenv("PUASA_CLI_CONFIG_DIR", tmpDir.path, 1)
     defer {
-        unsetenv("RAMADAN_CLI_CONFIG_DIR")
+        unsetenv("PUASA_CLI_CONFIG_DIR")
         try? FileManager.default.removeItem(at: tmpDir)
     }
 
@@ -64,16 +64,16 @@ import Testing
     #expect(loc.country == "Pakistan")
     #expect(loc.latitude == 31.5)
 
-    clearRamadanConfig()
+    clearPuasaConfig()
     #expect(hasStoredLocation() == false)
 }
 
 @Test func firstRozaDateValidationTest() throws {
     let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
-    setenv("RAMADAN_CLI_CONFIG_DIR", tmpDir.path, 1)
+    setenv("PUASA_CLI_CONFIG_DIR", tmpDir.path, 1)
     defer {
-        unsetenv("RAMADAN_CLI_CONFIG_DIR")
+        unsetenv("PUASA_CLI_CONFIG_DIR")
         try? FileManager.default.removeItem(at: tmpDir)
     }
 

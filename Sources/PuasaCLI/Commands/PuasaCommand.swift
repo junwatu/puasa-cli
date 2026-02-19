@@ -1,11 +1,11 @@
-// Swift equivalent of commands/ramadan.ts — main ramadan display command logic
+// Main puasa display command logic
 
 import Foundation
-import RamadanCore
+import PuasaCore
 
 // MARK: - Data types
 
-public struct RamadanRow: Codable, Sendable {
+public struct PuasaRow: Codable, Sendable {
     public let roza: Int
     public let sehar: String
     public let iftar: String
@@ -13,11 +13,11 @@ public struct RamadanRow: Codable, Sendable {
     public let hijri: String
 }
 
-public struct RamadanOutput: Codable, Sendable {
+public struct PuasaOutput: Codable, Sendable {
     public let mode: String  // "today" | "all" | "number"
     public let location: String
     public let hijriYear: Int
-    public let rows: [RamadanRow]
+    public let rows: [PuasaRow]
 }
 
 public struct JsonErrorPayload: Codable {
@@ -40,7 +40,7 @@ enum RowAnnotationKind {
     case current, next
 }
 
-struct RamadanQuery {
+struct PuasaQuery {
     let address: String
     let city: String?
     let country: String?
@@ -185,8 +185,8 @@ private func getHighlightState(day: PrayerData) -> HighlightState? {
 
 // MARK: - Row building
 
-private func toRamadanRow(_ day: PrayerData, roza: Int) -> RamadanRow {
-    RamadanRow(
+private func toPuasaRow(_ day: PrayerData, roza: Int) -> PuasaRow {
+    PuasaRow(
         roza: roza,
         sehar: to12HourTime(day.timings.fajr),
         iftar: to12HourTime(day.timings.maghrib),
@@ -197,7 +197,7 @@ private func toRamadanRow(_ day: PrayerData, roza: Int) -> RamadanRow {
 
 // MARK: - Table printing
 
-private func printTable(_ rows: [RamadanRow], annotations: [Int: RowAnnotationKind] = [:]) {
+private func printTable(_ rows: [PuasaRow], annotations: [Int: RowAnnotationKind] = [:]) {
     let headers = ["Puasa", "Sahur", "Berbuka", "Tanggal", "Hijriah"]
     let widths = [6, 8, 8, 14, 20]
 
@@ -232,7 +232,7 @@ private func printTable(_ rows: [RamadanRow], annotations: [Int: RowAnnotationKi
 
 // MARK: - Text output
 
-private func printTextOutput(_ output: RamadanOutput, plain: Bool, highlight: HighlightState?, annotations: [Int: RowAnnotationKind] = [:]) {
+private func printTextOutput(_ output: PuasaOutput, plain: Bool, highlight: HighlightState?, annotations: [Int: RowAnnotationKind] = [:]) {
     let title: String
     switch output.mode {
     case "all":    title = "Ramadan \(output.hijriYear) (Semua Hari)"
@@ -240,15 +240,15 @@ private func printTextOutput(_ output: RamadanOutput, plain: Bool, highlight: Hi
     default:       title = "Sahur/Berbuka Hari Ini"
     }
 
-    print(plain ? "RAMADAN CLI" : getBanner())
-    print(ramadanGreen("  \(title)"))
+    print(plain ? "PUASA CLI" : getBanner())
+    print(puasaGreen("  \(title)"))
     print(dim("  📍 \(output.location)"))
     print("")
     printTable(output.rows, annotations: annotations)
     print("")
     if let h = highlight {
-        print("  \(ramadanGreen("Status:")) \(white(h.current))")
-        print("  \(ramadanGreen("Berikutnya:")) \(white(h.next)) dalam \(yellow(h.countdown))")
+        print("  \(puasaGreen("Status:")) \(white(h.current))")
+        print("  \(puasaGreen("Berikutnya:")) \(white(h.next)) dalam \(yellow(h.countdown))")
         print("")
     }
     print(dim("  Sahur menggunakan waktu Subuh. Berbuka menggunakan waktu Maghrib."))
@@ -261,11 +261,11 @@ public func getJsonErrorCode(_ message: String) -> String {
     if message.hasPrefix("Invalid first roza date") { return "INVALID_FIRST_ROZA_DATE" }
     if message.contains("Use either --all or --number") { return "INVALID_FLAG_COMBINATION" }
     if message.hasPrefix("Could not fetch prayer times.") { return "PRAYER_TIMES_FETCH_FAILED" }
-    if message.hasPrefix("Could not fetch Ramadan calendar.") { return "RAMADAN_CALENDAR_FETCH_FAILED" }
+    if message.hasPrefix("Could not fetch Ramadan calendar.") { return "PUASA_CALENDAR_FETCH_FAILED" }
     if message.hasPrefix("Could not detect location.") { return "LOCATION_DETECTION_FAILED" }
     if message.hasPrefix("Could not find roza") { return "ROZA_NOT_FOUND" }
     if message == "unknown error" { return "UNKNOWN_ERROR" }
-    return "RAMADAN_CLI_ERROR"
+    return "PUASA_CLI_ERROR"
 }
 
 public func toJsonErrorPayload(error: Error) -> JsonErrorPayload {
@@ -275,9 +275,9 @@ public func toJsonErrorPayload(error: Error) -> JsonErrorPayload {
 
 // MARK: - Query resolution
 
-private func withStoredSettings(query: RamadanQuery) -> RamadanQuery {
+private func withStoredSettings(query: PuasaQuery) -> PuasaQuery {
     let settings = getStoredPrayerSettings()
-    return RamadanQuery(
+    return PuasaQuery(
         address: query.address,
         city: query.city,
         country: query.country,
@@ -289,7 +289,7 @@ private func withStoredSettings(query: RamadanQuery) -> RamadanQuery {
     )
 }
 
-private func withCountryAwareSettings(query: RamadanQuery, country: String, cityTimezone: String? = nil) -> RamadanQuery {
+private func withCountryAwareSettings(query: PuasaQuery, country: String, cityTimezone: String? = nil) -> PuasaQuery {
     let settings = getStoredPrayerSettings()
 
     var method = settings.method
@@ -305,7 +305,7 @@ private func withCountryAwareSettings(query: RamadanQuery, country: String, city
     }
 
     let tz = cityTimezone ?? settings.timezone
-    return RamadanQuery(
+    return PuasaQuery(
         address: query.address,
         city: query.city,
         country: query.country,
@@ -317,12 +317,12 @@ private func withCountryAwareSettings(query: RamadanQuery, country: String, city
     )
 }
 
-private func getStoredQuery() -> RamadanQuery? {
+private func getStoredQuery() -> PuasaQuery? {
     guard hasStoredLocation() else { return nil }
     let loc = getStoredLocation()
 
     if let city = loc.city, let country = loc.country {
-        let q = RamadanQuery(
+        let q = PuasaQuery(
             address: "\(city), \(country)",
             city: city,
             country: country,
@@ -334,7 +334,7 @@ private func getStoredQuery() -> RamadanQuery? {
     }
 
     if let lat = loc.latitude, let lon = loc.longitude {
-        let q = RamadanQuery(
+        let q = PuasaQuery(
             address: "\(lat), \(lon)",
             city: nil, country: nil,
             latitude: lat, longitude: lon,
@@ -346,7 +346,7 @@ private func getStoredQuery() -> RamadanQuery? {
     return nil
 }
 
-private func resolveQueryFromCityInput(_ city: String) async -> RamadanQuery {
+private func resolveQueryFromCityInput(_ city: String) async -> PuasaQuery {
     let normalized = normalizeCityAlias(city)
 
     // Try "City, Country" format
@@ -355,14 +355,14 @@ private func resolveQueryFromCityInput(_ city: String) async -> RamadanQuery {
         let parsedCity = normalizeCityAlias(parts[0])
         let parsedCountry = parts.dropFirst().joined(separator: ", ").trimmingCharacters(in: .whitespaces)
         if !parsedCity.isEmpty && !parsedCountry.isEmpty {
-            let q = RamadanQuery(address: "\(parsedCity), \(parsedCountry)", city: parsedCity, country: parsedCountry, latitude: nil, longitude: nil, method: nil, school: nil, timezone: nil)
+            let q = PuasaQuery(address: "\(parsedCity), \(parsedCountry)", city: parsedCity, country: parsedCountry, latitude: nil, longitude: nil, method: nil, school: nil, timezone: nil)
             return withCountryAwareSettings(query: q, country: parsedCountry)
         }
     }
 
     // Try geocoding
     if let guessed = await guessCityCountry(query: normalized) {
-        let q = RamadanQuery(
+        let q = PuasaQuery(
             address: "\(guessed.city), \(guessed.country)",
             city: guessed.city,
             country: guessed.country,
@@ -373,10 +373,10 @@ private func resolveQueryFromCityInput(_ city: String) async -> RamadanQuery {
         return withCountryAwareSettings(query: q, country: guessed.country, cityTimezone: guessed.timezone)
     }
 
-    return withStoredSettings(query: RamadanQuery(address: normalized, city: nil, country: nil, latitude: nil, longitude: nil, method: nil, school: nil, timezone: nil))
+    return withStoredSettings(query: PuasaQuery(address: normalized, city: nil, country: nil, latitude: nil, longitude: nil, method: nil, school: nil, timezone: nil))
 }
 
-private func resolveQuery(city: String?, allowInteractiveSetup: Bool) async throws -> RamadanQuery {
+private func resolveQuery(city: String?, allowInteractiveSetup: Bool) async throws -> PuasaQuery {
     if let city = city {
         return await resolveQueryFromCityInput(city)
     }
@@ -385,10 +385,10 @@ private func resolveQuery(city: String?, allowInteractiveSetup: Bool) async thro
 
     let guessed = await guessLocation()
     guard let guessed = guessed else {
-        throw RamadanCommandError.locationDetectionFailed
+        throw PuasaCommandError.locationDetectionFailed
     }
     saveAutoDetectedSetup(guessed)
-    return withStoredSettings(query: RamadanQuery(
+    return withStoredSettings(query: PuasaQuery(
         address: "\(guessed.city), \(guessed.country)",
         city: guessed.city,
         country: guessed.country,
@@ -400,7 +400,7 @@ private func resolveQuery(city: String?, allowInteractiveSetup: Bool) async thro
 
 // MARK: - Fetching
 
-private func fetchRamadanDay(_ query: RamadanQuery, date: Date? = nil) async throws -> PrayerData {
+private func fetchPuasaDay(_ query: PuasaQuery, date: Date? = nil) async throws -> PrayerData {
     var errors: [String] = []
 
     if let data = try? await fetchTimingsByAddress(FetchByAddressOptions(address: query.address, method: query.method, school: query.school, date: date)) {
@@ -425,10 +425,10 @@ private func fetchRamadanDay(_ query: RamadanQuery, date: Date? = nil) async thr
         }
     }
 
-    throw RamadanCommandError.prayerTimesFetchFailed(errors.joined(separator: " | "))
+    throw PuasaCommandError.prayerTimesFetchFailed(errors.joined(separator: " | "))
 }
 
-private func fetchRamadanCalendar(_ query: RamadanQuery, year: Int) async throws -> [PrayerData] {
+private func fetchPuasaCalendar(_ query: PuasaQuery, year: Int) async throws -> [PrayerData] {
     var errors: [String] = []
 
     if let data = try? await fetchHijriCalendarByAddress(FetchHijriCalendarByAddressOptions(address: query.address, year: year, month: 9, method: query.method, school: query.school)) {
@@ -445,14 +445,14 @@ private func fetchRamadanCalendar(_ query: RamadanQuery, year: Int) async throws
         }
     }
 
-    throw RamadanCommandError.calendarFetchFailed(errors.joined(separator: " | "))
+    throw PuasaCommandError.calendarFetchFailed(errors.joined(separator: " | "))
 }
 
-private func fetchCustomRamadanDays(_ query: RamadanQuery, firstRozaDate: Date) async throws -> [PrayerData] {
+private func fetchCustomPuasaDays(_ query: PuasaQuery, firstRozaDate: Date) async throws -> [PrayerData] {
     let days = (0..<30).map { addDays(to: firstRozaDate, days: $0) }
     return try await withThrowingTaskGroup(of: (Int, PrayerData).self) { group in
         for (index, day) in days.enumerated() {
-            group.addTask { (index, try await fetchRamadanDay(query, date: day)) }
+            group.addTask { (index, try await fetchPuasaDay(query, date: day)) }
         }
         var results = [(Int, PrayerData)]()
         for try await result in group { results.append(result) }
@@ -506,7 +506,7 @@ private func getConfiguredFirstRozaDate(firstRozaDate: String?, clearFirstRozaDa
     }
     if let dateStr = firstRozaDate {
         guard let parsed = parseIsoDate(dateStr) else {
-            throw RamadanCommandError.invalidFirstRozaDate
+            throw PuasaCommandError.invalidFirstRozaDate
         }
         try setStoredFirstRozaDate(dateStr)
         return parsed
@@ -519,7 +519,7 @@ private func getConfiguredFirstRozaDate(firstRozaDate: String?, clearFirstRozaDa
 
 // MARK: - Errors
 
-public enum RamadanCommandError: Error, LocalizedError {
+public enum PuasaCommandError: Error, LocalizedError {
     case invalidFirstRozaDate
     case bothAllAndNumber
     case locationDetectionFailed
@@ -532,7 +532,7 @@ public enum RamadanCommandError: Error, LocalizedError {
         switch self {
         case .invalidFirstRozaDate: return "Tanggal puasa pertama tidak valid. Gunakan format YYYY-MM-DD."
         case .bothAllAndNumber: return "Gunakan --all atau --number, tidak keduanya."
-        case .locationDetectionFailed: return "Tidak dapat mendeteksi lokasi. Masukkan kota seperti `ramadan -c \"Malang\"`."
+        case .locationDetectionFailed: return "Tidak dapat mendeteksi lokasi. Masukkan kota seperti `puasa -c \"Malang\"`."
         case .prayerTimesFetchFailed(let detail): return "Tidak dapat mengambil jadwal sholat. \(detail)"
         case .calendarFetchFailed(let detail): return "Tidak dapat mengambil kalender Ramadan. \(detail)"
         case .rozaNotFound(let n): return "Tidak dapat menemukan jadwal puasa ke-\(n)."
@@ -543,7 +543,7 @@ public enum RamadanCommandError: Error, LocalizedError {
 
 // MARK: - Command options
 
-public struct RamadanCommandOptions: Sendable {
+public struct PuasaCommandOptions: Sendable {
     public let city: String?
     public let all: Bool
     public let rozaNumber: Int?
@@ -565,7 +565,7 @@ public struct RamadanCommandOptions: Sendable {
 
 // MARK: - Main command
 
-public func runRamadanCommand(_ opts: RamadanCommandOptions) async {
+public func runPuasaCommand(_ opts: PuasaCommandOptions) async {
     do {
         let configuredFirstRozaDate = try getConfiguredFirstRozaDate(
             firstRozaDate: opts.firstRozaDate,
@@ -576,43 +576,43 @@ public func runRamadanCommand(_ opts: RamadanCommandOptions) async {
 
         if !opts.json { fputs("Mengambil jadwal Ramadan...\n", stderr) }
 
-        let today = try await fetchRamadanDay(query)
+        let today = try await fetchPuasaDay(query)
 
         guard let todayGregorianDate = parseGregorianDate(today.date.gregorian.date) else {
-            throw RamadanCommandError.parseError("Tidak dapat memproses tanggal Masehi dari respons sholat.")
+            throw PuasaCommandError.parseError("Tidak dapat memproses tanggal Masehi dari respons sholat.")
         }
 
         let targetYear = getTargetRamadanYear(today: today)
 
         if opts.all && opts.rozaNumber != nil {
-            throw RamadanCommandError.bothAllAndNumber
+            throw PuasaCommandError.bothAllAndNumber
         }
 
         // MARK: --number mode
         if let rozaNumber = opts.rozaNumber {
-            let (row, selectedDay, hijriYear): (RamadanRow, PrayerData, Int)
+            let (row, selectedDay, hijriYear): (PuasaRow, PrayerData, Int)
 
             if let firstRozaDate = configuredFirstRozaDate {
-                let customDays = try await fetchCustomRamadanDays(query, firstRozaDate: firstRozaDate)
+                let customDays = try await fetchCustomPuasaDays(query, firstRozaDate: firstRozaDate)
                 guard rozaNumber >= 1 && rozaNumber <= customDays.count else {
-                    throw RamadanCommandError.rozaNotFound(rozaNumber)
+                    throw PuasaCommandError.rozaNotFound(rozaNumber)
                 }
                 let day = customDays[rozaNumber - 1]
-                row = toRamadanRow(day, roza: rozaNumber)
+                row = toPuasaRow(day, roza: rozaNumber)
                 selectedDay = day
                 hijriYear = Int(day.date.hijri.year) ?? targetYear
             } else {
-                let calendar = try await fetchRamadanCalendar(query, year: targetYear)
+                let calendar = try await fetchPuasaCalendar(query, year: targetYear)
                 guard rozaNumber >= 1 && rozaNumber <= calendar.count else {
-                    throw RamadanCommandError.rozaNotFound(rozaNumber)
+                    throw PuasaCommandError.rozaNotFound(rozaNumber)
                 }
                 let day = calendar[rozaNumber - 1]
-                row = toRamadanRow(day, roza: rozaNumber)
+                row = toPuasaRow(day, roza: rozaNumber)
                 selectedDay = day
                 hijriYear = Int(day.date.hijri.year) ?? targetYear
             }
 
-            let output = RamadanOutput(mode: "number", location: query.address, hijriYear: hijriYear, rows: [row])
+            let output = PuasaOutput(mode: "number", location: query.address, hijriYear: hijriYear, rows: [row])
             if opts.json {
                 printJSON(output)
                 return
@@ -623,42 +623,42 @@ public func runRamadanCommand(_ opts: RamadanCommandOptions) async {
 
         // MARK: today mode
         if !opts.all {
-            var row: RamadanRow?
+            var row: PuasaRow?
             var outputHijriYear = targetYear
             var highlightDay: PrayerData?
 
             if let firstRozaDate = configuredFirstRozaDate {
                 let rozaNumber = getRozaNumberFromStartDate(firstRozaDate: firstRozaDate, targetDate: todayGregorianDate)
                 if rozaNumber < 1 {
-                    let firstRozaDay = try await fetchRamadanDay(query, date: firstRozaDate)
-                    row = toRamadanRow(firstRozaDay, roza: 1)
+                    let firstRozaDay = try await fetchPuasaDay(query, date: firstRozaDate)
+                    row = toPuasaRow(firstRozaDay, roza: 1)
                     highlightDay = firstRozaDay
                     outputHijriYear = Int(firstRozaDay.date.hijri.year) ?? targetYear
                 } else {
-                    row = toRamadanRow(today, roza: rozaNumber)
+                    row = toPuasaRow(today, roza: rozaNumber)
                     highlightDay = today
                     outputHijriYear = Int(today.date.hijri.year) ?? targetYear
                 }
             } else {
                 if today.date.hijri.month.number == 9 {
-                    row = toRamadanRow(today, roza: getRozaNumberFromHijriDay(today))
+                    row = toPuasaRow(today, roza: getRozaNumberFromHijriDay(today))
                     highlightDay = today
                 } else {
-                    let calendar = try await fetchRamadanCalendar(query, year: targetYear)
+                    let calendar = try await fetchPuasaCalendar(query, year: targetYear)
                     guard let firstDay = calendar.first else {
-                        throw RamadanCommandError.parseError("Tidak dapat menemukan hari pertama Ramadan.")
+                        throw PuasaCommandError.parseError("Tidak dapat menemukan hari pertama Ramadan.")
                     }
-                    row = toRamadanRow(firstDay, roza: 1)
+                    row = toPuasaRow(firstDay, roza: 1)
                     highlightDay = firstDay
                     outputHijriYear = Int(firstDay.date.hijri.year) ?? targetYear
                 }
             }
 
             guard let finalRow = row else {
-                throw RamadanCommandError.parseError("Tidak dapat menentukan nomor puasa.")
+                throw PuasaCommandError.parseError("Tidak dapat menentukan nomor puasa.")
             }
 
-            let output = RamadanOutput(mode: "today", location: query.address, hijriYear: outputHijriYear, rows: [finalRow])
+            let output = PuasaOutput(mode: "today", location: query.address, hijriYear: outputHijriYear, rows: [finalRow])
             if opts.json {
                 printJSON(output)
                 return
@@ -668,19 +668,19 @@ public func runRamadanCommand(_ opts: RamadanCommandOptions) async {
         }
 
         // MARK: --all mode
-        var rows: [RamadanRow] = []
+        var rows: [PuasaRow] = []
         var hijriYear = targetYear
 
         if let firstRozaDate = configuredFirstRozaDate {
-            let customDays = try await fetchCustomRamadanDays(query, firstRozaDate: firstRozaDate)
-            rows = customDays.enumerated().map { toRamadanRow($1, roza: $0 + 1) }
+            let customDays = try await fetchCustomPuasaDays(query, firstRozaDate: firstRozaDate)
+            rows = customDays.enumerated().map { toPuasaRow($1, roza: $0 + 1) }
             if let first = customDays.first { hijriYear = Int(first.date.hijri.year) ?? targetYear }
         } else {
-            let calendar = try await fetchRamadanCalendar(query, year: targetYear)
-            rows = calendar.enumerated().map { toRamadanRow($1, roza: $0 + 1) }
+            let calendar = try await fetchPuasaCalendar(query, year: targetYear)
+            rows = calendar.enumerated().map { toPuasaRow($1, roza: $0 + 1) }
         }
 
-        let output = RamadanOutput(mode: "all", location: query.address, hijriYear: hijriYear, rows: rows)
+        let output = PuasaOutput(mode: "all", location: query.address, hijriYear: hijriYear, rows: rows)
         let annotations = getAllModeRowAnnotations(
             today: today,
             todayGregorianDate: todayGregorianDate,

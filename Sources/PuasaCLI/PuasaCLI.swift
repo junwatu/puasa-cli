@@ -1,17 +1,17 @@
-// Swift equivalent of cli.ts — CLI entry point using Swift ArgumentParser
+// CLI entry point using Swift ArgumentParser
 
 import ArgumentParser
 import Foundation
-import RamadanCore
+import PuasaCore
 
 // MARK: - Root command
 
 @available(macOS 10.15, macCatalyst 13, iOS 13, tvOS 13, watchOS 6, *)
 @main
-struct RamadanCLI: AsyncParsableCommand {
+struct PuasaCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "ramadan",
-        abstract: "Ramadan CLI untuk jadwal Sahur dan Berbuka",
+        commandName: "puasa",
+        abstract: "Puasa CLI untuk jadwal Sahur dan Berbuka",
         version: "6.0.1",
         subcommands: [ResetCommand.self, ConfigCLICommand.self],
         defaultSubcommand: nil
@@ -44,7 +44,7 @@ struct RamadanCLI: AsyncParsableCommand {
             throw ValidationError("Nomor puasa harus antara 1 dan 30.")
         }
 
-        let opts = RamadanCommandOptions(
+        let opts = PuasaCommandOptions(
             city: city,
             all: all,
             rozaNumber: number,
@@ -53,7 +53,7 @@ struct RamadanCLI: AsyncParsableCommand {
             firstRozaDate: firstRozaDate,
             clearFirstRozaDate: clearFirstRozaDate
         )
-        await runRamadanCommand(opts)
+        await runPuasaCommand(opts)
     }
 }
 
@@ -62,11 +62,11 @@ struct RamadanCLI: AsyncParsableCommand {
 struct ResetCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "reset",
-        abstract: "Hapus konfigurasi Ramadan CLI yang tersimpan"
+        abstract: "Hapus konfigurasi Puasa CLI yang tersimpan"
     )
 
     mutating func run() throws {
-        clearRamadanConfig()
+        clearPuasaConfig()
         print("Konfigurasi telah direset.")
     }
 }
@@ -76,7 +76,7 @@ struct ResetCommand: ParsableCommand {
 struct ConfigCLICommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "config",
-        abstract: "Atur pengaturan Ramadan CLI (non-interaktif)"
+        abstract: "Atur pengaturan Puasa CLI (non-interaktif)"
     )
 
     @Option(help: "Simpan kota")

@@ -1,10 +1,10 @@
-// Swift equivalent of ui/theme.ts — ANSI color helpers
+// ANSI color helpers
 
 import Foundation
 
 public let moonEmoji = "🌙"
 
-private let ramadanGreenRGB = "\u{1B}[38;2;128;240;151m"
+private let puasaGreenRGB = "\u{1B}[38;2;128;240;151m"
 private let ansiReset = "\u{1B}[0m"
 private let ansiGreen = "\u{1B}[32m"
 private let ansiDim = "\u{1B}[2m"
@@ -22,10 +22,10 @@ private func supportsTrueColor() -> Bool {
     return colorTerm.contains("truecolor") || colorTerm.contains("24bit")
 }
 
-public func ramadanGreen(_ value: String) -> String {
+public func puasaGreen(_ value: String) -> String {
     guard isColorSupported() else { return value }
     if supportsTrueColor() {
-        return "\(ramadanGreenRGB)\(value)\(ansiReset)"
+        return "\(puasaGreenRGB)\(value)\(ansiReset)"
     }
     return "\(ansiGreen)\(value)\(ansiReset)"
 }

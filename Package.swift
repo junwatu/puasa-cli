@@ -2,18 +2,18 @@
 import PackageDescription
 
 let package = Package(
-    name: "ramadan-swift",
+    name: "puasa-cli",
     platforms: [
         .macOS(.v14),
     ],
     products: [
         .library(
-            name: "RamadanCore",
-            targets: ["RamadanCore"]
+            name: "PuasaCore",
+            targets: ["PuasaCore"]
         ),
         .executable(
-            name: "ramadan",
-            targets: ["RamadanCLI"]
+            name: "puasa",
+            targets: ["PuasaCLI"]
         ),
     ],
     dependencies: [
@@ -21,24 +21,24 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RamadanCore",
+            name: "PuasaCore",
             dependencies: [],
-            path: "Sources/RamadanCore"
+            path: "Sources/PuasaCore"
         ),
         .executableTarget(
-            name: "RamadanCLI",
+            name: "PuasaCLI",
             dependencies: [
-                "RamadanCore",
+                "PuasaCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
-            path: "Sources/RamadanCLI"
+            path: "Sources/PuasaCLI"
         ),
         // Note: Tests require full Xcode (not just Command Line Tools).
         // Uncomment when running with Xcode installed:
         // .testTarget(
-        //     name: "RamadanCoreTests",
-        //     dependencies: ["RamadanCore"],
-        //     path: "Tests/RamadanCoreTests"
+        //     name: "PuasaCoreTests",
+        //     dependencies: ["PuasaCore"],
+        //     path: "Tests/PuasaCoreTests"
         // ),
     ]
 )

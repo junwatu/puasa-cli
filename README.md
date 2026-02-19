@@ -1,6 +1,6 @@
-# Ramadan CLI (Swift)
+# Puasa CLI
 
-A Swift port of [ramadan-cli](https://github.com/AhmadAwais/ramadan-cli) — a terminal utility for displaying Sehar (Fajr) and Iftar (Maghrib) prayer times during Ramadan.
+A Swift-based terminal utility for displaying Sahur (Fajr) and Iftar (Maghrib) prayer times during Ramadan. Inspired by [ramadan-cli](https://github.com/AhmadAwais/ramadan-cli).
 
 ## Requirements
 
@@ -12,30 +12,30 @@ A Swift port of [ramadan-cli](https://github.com/AhmadAwais/ramadan-cli) — a t
 ### Build from source
 
 ```bash
-git clone <repo-url>
-cd ramadan-swift
+git clone git@github.com:junwatu/puasa-cli.git
+cd puasa-cli
 swift build -c release
 ```
 
-The binary is at `.build/release/ramadan`. Copy it to your PATH:
+The binary is at `.build/release/puasa`. Copy it to your PATH:
 
 ```bash
-cp .build/release/ramadan /usr/local/bin/ramadan
+cp .build/release/puasa /usr/local/bin/puasa
 ```
 
 ### Using Swift Package Manager
 
-Add `RamadanCore` as a dependency in your `Package.swift` to use the library in your own Swift project:
+Add `PuasaCore` as a dependency in your `Package.swift` to use the library in your own Swift project:
 
 ```swift
 dependencies: [
-    .package(url: "<repo-url>", from: "6.0.1"),
+    .package(url: "https://github.com/junwatu/puasa-cli.git", from: "6.0.1"),
 ],
 targets: [
     .target(
         name: "YourApp",
         dependencies: [
-            .product(name: "RamadanCore", package: "ramadan-swift"),
+            .product(name: "PuasaCore", package: "puasa-cli"),
         ]
     ),
 ]
@@ -47,92 +47,92 @@ targets: [
 
 ```bash
 # Auto-detect location
-ramadan
+puasa
 
 # Specify a city
-ramadan -c "Lahore"
-ramadan -c "Malang, Indonesia"
-ramadan -c "San Francisco"
+puasa -c "Lahore"
+puasa -c "Malang, Indonesia"
+puasa -c "San Francisco"
 ```
 
 ### Full Ramadan month
 
 ```bash
-ramadan -c "Lahore" --all
-ramadan -c "Lahore" -a
+puasa -c "Lahore" --all
+puasa -c "Lahore" -a
 ```
 
 ### Specific roza day (1-30)
 
 ```bash
-ramadan -c "Lahore" --number 15
-ramadan -c "Lahore" -n 1
+puasa -c "Lahore" --number 15
+puasa -c "Lahore" -n 1
 ```
 
 ### Output formats
 
 ```bash
 # Plain text (no ASCII banner)
-ramadan -c "Lahore" --plain
+puasa -c "Lahore" --plain
 
 # JSON (for scripting / AI agents)
-ramadan -c "Lahore" --json
+puasa -c "Lahore" --json
 ```
 
 ### Custom first roza date
 
 ```bash
 # Set a custom start date
-ramadan -c "Lahore" --first-roza-date 2025-03-01
+puasa -c "Lahore" --first-roza-date 2025-03-01
 
 # Clear the custom date
-ramadan --clear-first-roza-date
+puasa --clear-first-roza-date
 ```
 
 ### Configuration
 
-Settings are saved to `~/Library/Application Support/ramadan-cli/config.json`.
+Settings are saved to `~/Library/Application Support/puasa-cli/puasa-config.json`.
 
 ```bash
 # Save location
-ramadan config --city Lahore --country Pakistan
+puasa config --city Lahore --country Pakistan
 
 # Save calculation method and school
-ramadan config --method 1 --school 1
+puasa config --method 1 --school 1
 
 # Save coordinates and timezone
-ramadan config --latitude 31.5 --longitude 74.3 --timezone Asia/Karachi
+puasa config --latitude 31.5 --longitude 74.3 --timezone Asia/Karachi
 
 # View current config
-ramadan config --show
+puasa config --show
 
 # Clear all config
-ramadan config --clear
+puasa config --clear
 ```
 
 ### Reset
 
 ```bash
-ramadan reset
+puasa reset
 ```
 
 ## All Options
 
 ```
 OPTIONS:
-  -c, --city <city>       City name (e.g. "San Francisco", "Lahore")
-  -a, --all               Show complete Ramadan month
-  -n, --number <number>   Show a specific roza day (1-30)
-  -p, --plain             Plain text output
-  -j, --json              JSON output
-  --first-roza-date       Set and use a custom first roza date (YYYY-MM-DD)
-  --clear-first-roza-date Clear custom first roza date
+  -c, --city <city>       Nama kota (contoh: "San Francisco", "Lahore")
+  -a, --all               Tampilkan seluruh bulan Ramadan
+  -n, --number <number>   Tampilkan hari puasa tertentu (1-30)
+  -p, --plain             Tampilan teks polos
+  -j, --json              Keluaran JSON
+  --first-roza-date       Atur tanggal puasa pertama kustom (YYYY-MM-DD)
+  --clear-first-roza-date Hapus tanggal puasa pertama kustom
   -v, --version           Show the version
   -h, --help              Show help information
 
 SUBCOMMANDS:
-  reset                   Clear saved configuration
-  config                  Configure settings (non-interactive)
+  reset                   Hapus konfigurasi Puasa CLI yang tersimpan
+  config                  Atur pengaturan Puasa CLI (non-interaktif)
 ```
 
 ### Config subcommand options
@@ -149,12 +149,12 @@ SUBCOMMANDS:
   --clear                 Clear saved configuration
 ```
 
-## Library Usage (RamadanCore)
+## Library Usage (PuasaCore)
 
-`RamadanCore` is a standalone Swift library with zero external dependencies. Use it in your own apps:
+`PuasaCore` is a standalone Swift library with zero external dependencies. Use it in your own apps:
 
 ```swift
-import RamadanCore
+import PuasaCore
 
 // Fetch today's prayer times by city
 let data = try await fetchTimingsByCity(FetchByCityOptions(
@@ -201,6 +201,20 @@ setStoredMethod(1)
 let settings = getStoredPrayerSettings()
 ```
 
+### SwiftUI Integration
+
+`PuasaCore` includes an `@Observable` config manager for SwiftUI apps:
+
+```swift
+import PuasaCore
+
+@State private var config = PuasaConfigManager(
+    storage: UserDefaultsConfigStorage()
+)
+
+// SwiftUI auto-tracks config.location, config.method, etc.
+```
+
 ## Calculation Methods
 
 | ID | Name |
@@ -233,14 +247,14 @@ let settings = getStoredPrayerSettings()
 
 ```
 Sources/
-├── RamadanCore/              # Library (zero dependencies)
+├── PuasaCore/                # Library (zero dependencies)
 │   ├── Models/               # PrayerData, GeoLocation, etc.
 │   ├── API/                  # Aladhan API client
 │   ├── Geo/                  # IP geolocation + geocoding
 │   └── Config/               # Persistent config + recommendations
-└── RamadanCLI/               # CLI executable
-    ├── RamadanCLI.swift      # Entry point (swift-argument-parser)
-    ├── Commands/             # Ramadan + Config command logic
+└── PuasaCLI/                 # CLI executable
+    ├── PuasaCLI.swift        # Entry point (swift-argument-parser)
+    ├── Commands/             # Puasa + Config command logic
     └── UI/                   # Banner, ANSI colors
 ```
 

@@ -1,7 +1,7 @@
-// Swift equivalent of commands/config.ts — non-interactive config management
+// Non-interactive config management
 
 import Foundation
-import RamadanCore
+import PuasaCore
 
 public struct ConfigCommandOptions: Sendable {
     public let city: String?
@@ -71,7 +71,7 @@ private func printCurrentConfig() {
 
 public func runConfigCommand(_ opts: ConfigCommandOptions) throws {
     if opts.clear {
-        clearRamadanConfig()
+        clearPuasaConfig()
         print(green("Konfigurasi telah dihapus."))
         return
     }
@@ -82,7 +82,7 @@ public func runConfigCommand(_ opts: ConfigCommandOptions) throws {
     }
 
     guard hasUpdateFlags(opts) else {
-        print(dim("Tidak ada pembaruan konfigurasi. Gunakan `ramadan config --show` untuk melihat."))
+        print(dim("Tidak ada pembaruan konfigurasi. Gunakan `puasa config --show` untuk melihat."))
         return
     }
 
